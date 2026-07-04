@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الحضور - Viola TV</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #0f0f1a;
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .logo { display: flex; align-items: center; gap: 15px; }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .logo-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo-text p { font-size: 13px; color: #888; }
+        
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .container { max-width: 1400px; margin: 0 auto; padding: 30px 20px; }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 24px;
+        }
+        
+        .stat-number { font-size: 36px; font-weight: 800; color: #667eea; }
+        .stat-label { font-size: 14px; color: #888; }
+        
+        .search-box {
+            width: 100%;
+            padding: 18px 25px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+        
+        .search-box:focus { outline: none; border-color: #667eea; }
+        .search-box::placeholder { color: #666; }
+        
+        .employees-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .employee-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .employee-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.2);
+        }
+        
+        .employee-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        
+        .employee-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .employee-name { font-size: 18px; font-weight: 700; }
+        .employee-months { font-size: 12px; color: #888; }
+        
+        .employee-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .mini-stat {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .mini-stat-value { font-size: 20px; font-weight: 700; color: #667eea; }
+        .mini-stat-label { font-size: 11px; color: #888; }
+        
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 60vh;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active { display: flex; }
+        
+        .modal {
+            background: #1a1a2e;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 1200px;
+            max-height: 90vh;
+            overflow: hidden;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+        
+        .modal-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title { font-size: 22px; font-weight: 700; }
+        
+        .close-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 75, 75, 0.2);
+            border: none;
+            border-radius: 50%;
+            color: #ff4b4b;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .close-btn:hover { background: #ff4b4b; color: #fff; }
+        
+        .modal-body {
+            padding: 25px 30px;
+            overflow-y: auto;
+            max-height: calc(90vh - 80px);
+        }
+        
+        .month-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .month-tab {
+            padding: 10px 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 25px;
+            color: #888;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .month-tab:hover, .month-tab.active {
+            background: #667eea;
+            color: #fff;
+            border-color: #667eea;
+        }
+        
+        /* Days Table */
+        .days-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .days-table th {
+            background: rgba(102, 126, 234, 0.2);
+            padding: 15px 12px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #667eea;
+            position: sticky;
+            top: 0;
+        }
+        
+        .days-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            vertical-align: middle;
+            transition: background 0.3s;
+        }
+        
+        .days-table tr:hover td {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .days-table tr.today td {
+            background: rgba(102, 126, 234, 0.15);
+        }
+        
+        .day-number { font-weight: 700; color: #667eea; font-size: 16px; }
+        
+        /* Day Name Badge - Clickable */
+        .day-name-badge {
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 13px;
+            background: rgba(102, 126, 234, 0.2);
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            border: 2px solid transparent;
+        }
+        
+        .day-name-badge:hover {
+            background: rgba(102, 126, 234, 0.4);
+            color: #fff;
+            border-color: #667eea;
+        }
+        
+        /* Day Name Selector - Inline */
+        .day-name-selector {
+            display: none;
+            margin-top: 5px;
+        }
+        
+        .day-name-selector.active {
+            display: block;
+        }
+        
+        .day-name-btn {
+            padding: 4px 8px;
+            margin: 2px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.1);
+            color: #888;
+        }
+        
+        .day-name-btn:hover {
+            background: #667eea;
+            color: #fff;
+        }
+        
+        .day-name-btn.selected {
+            background: #667eea;
+            color: #fff;
+        }
+        
+        /* Status Colors */
+        .status-present { background: rgba(0, 200, 150, 0.2) !important; }
+        .status-absent { background: rgba(255, 75, 75, 0.15) !important; }
+        .status-vacation { background: rgba(255, 165, 0, 0.2) !important; }
+        .status-sick { background: rgba(255, 107, 129, 0.2) !important; }
+        .status-work { background: rgba(102, 126, 234, 0.2) !important; }
+        .status-emergency { background: rgba(255, 215, 0, 0.2) !important; }
+        .status-compensation { background: rgba(0, 200, 200, 0.2) !important; }
+        
+        /* Status Select */
+        .status-select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .status-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .status-select option {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 10px;
+        }
+        
+        /* Note Input */
+        .note-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 13px;
+        }
+        
+        .note-input:focus { outline: none; border-color: #667eea; }
+        .note-input::placeholder { color: #555; }
+        
+        .save-indicator {
+            display: none;
+            color: #00c896;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .save-indicator.show {
+            display: inline-block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Action Buttons */
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .edit-btn {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+        }
+        
+        .edit-btn:hover {
+            background: #667eea;
+            color: #fff;
+        }
+        
+        .delete-btn {
+            background: rgba(255, 75, 75, 0.2);
+            color: #ff4b4b;
+        }
+        
+        .delete-btn:hover {
+            background: #ff4b4b;
+            color: #fff;
+        }
+        
+        .add-btn {
+            background: rgba(0, 200, 150, 0.2);
+            color: #00c896;
+        }
+        
+        .add-btn:hover {
+            background: #00c896;
+            color: #fff;
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 25px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .quick-btn:hover { transform: translateY(-2px); }
+        
+        .quick-btn-present {
+            background: rgba(0, 200, 150, 0.2);
+            color: #00c896;
+            border: 1px solid rgba(0, 200, 150, 0.4);
+        }
+        
+        .quick-btn-present:hover { background: rgba(0, 200, 150, 0.3); }
+        
+        .quick-btn-vacation {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+            border: 1px solid rgba(255, 165, 0, 0.4);
+        }
+        
+        .quick-btn-vacation:hover { background: rgba(255, 165, 0, 0.3); }
+        
+        .quick-btn-sick {
+            background: rgba(255, 107, 129, 0.2);
+            color: #ff6b81;
+            border: 1px solid rgba(255, 107, 129, 0.4);
+        }
+        
+        .quick-btn-sick:hover { background: rgba(255, 107, 129, 0.3); }
+        
+        .quick-btn-absent {
+            background: rgba(255, 75, 75, 0.2);
+            color: #ff4b4b;
+            border: 1px solid rgba(255, 75, 75, 0.4);
+        }
+        
+        .quick-btn-absent:hover { background: rgba(255, 75, 75, 0.3); }
+        
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #888;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        
+        /* Edit Modal */
+        .edit-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .edit-modal-overlay.active { display: flex; }
+        
+        .edit-modal {
+            background: #1a1a2e;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+        
+        .edit-modal h3 {
+            font-size: 20px;
+            margin-bottom: 25px;
+            color: #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 15px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .modal-btn-save {
+            background: linear-gradient(135deg, #00c896 0%, #00a876 100%);
+            color: #fff;
+        }
+        
+        .modal-btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 200, 150, 0.4);
+        }
+        
+        .modal-btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: #888;
+        }
+        
+        .modal-btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .header { flex-direction: column; gap: 20px; }
+            .days-table { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">📊</div>
+            <div class="logo-text">
+                <h1>Viola TV</h1>
+                <p>نظام متابعة الحضور والغياب</p>
+            </div>
+        </div>
+        <button class="refresh-btn" onclick="refreshData()">🔄 تحديث البيانات</button>
+    </div>
+    
+    <div class="container">
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>جاري تحميل البيانات...</div>
+        </div>
+        
+        <div id="content" style="display: none;">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-number" id="totalEmployees">0</div>
+                    <div class="stat-label">عدد الموظفين</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-number" id="currentMonth">-</div>
+                    <div class="stat-label">الشهر الحالي</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-number" id="avgAttendance">0%</div>
+                    <div class="stat-label">معدل الحضور</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🕐</div>
+                    <div class="stat-number" id="lastUpdate">-</div>
+                    <div class="stat-label">آخر تحديث</div>
+                </div>
+            </div>
+            
+            <input type="text" class="search-box" placeholder="🔍  بحث عن موظف..." id="searchBox" oninput="filterEmployees()">
+            
+            <div class="employees-grid" id="employeesGrid"></div>
+        </div>
+    </div>
+    
+    <!-- Employee Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">تفاصيل الموظف</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="month-tabs" id="monthTabs"></div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00c896;"></div>
+                        <span>حاضر</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff4b4b;"></div>
+                        <span>غائب</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffa500;"></div>
+                        <span>إجازة</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff6b81;"></div>
+                        <span>إجازة مرضية</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffd700;"></div>
+                        <span>إجازة طارئة</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00c8c8;"></div>
+                        <span>تعويض</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #667eea;"></div>
+                        <span>شغل/مشروع</span>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="quick-btn quick-btn-present" onclick="bulkEdit('حاضر')">✅ الكل: حاضر</button>
+                    <button class="quick-btn quick-btn-vacation" onclick="bulkEdit('اجازة')">🏖️ الكل: إجازة</button>
+                    <button class="quick-btn quick-btn-sick" onclick="bulkEdit('اجازة مرضية')">🤒 الكل: إجازة مرضية</button>
+                    <button class="quick-btn quick-btn-absent" onclick="bulkEdit('-')">❌ الكل: غائب</button>
+                    <button class="quick-btn add-btn" onclick="openAddDayModal()">➕ إضافة يوم جديد</button>
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table class="days-table" id="daysTable">
+                        <thead>
+                            <tr>
+                                <th>اليوم</th>
+                                <th>التاريخ</th>
+                                <th>الحالة</th>
+                                <th>ملاحظات</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="daysBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Day Modal -->
+    <div class="edit-modal-overlay" id="editModalOverlay">
+        <div class="edit-modal">
+            <h3 id="editModalTitle">تعديل اليوم</h3>
+            
+            <div class="form-group">
+                <label>رقم اليوم</label>
+                <input type="number" id="editDayNum" min="1" max="31" placeholder="رقم اليوم">
+            </div>
+            
+            <div class="form-group">
+                <label>اسم اليوم</label>
+                <select id="editDayName">
+                    <option value="الاحد">الأحد</option>
+                    <option value="الاثنين">الاثنين</option>
+                    <option value="الثلاثاء">الثلاثاء</option>
+                    <option value="الاربعاء">الاربعاء</option>
+                    <option value="الخميس">الخميس</option>
+                    <option value="الجمعة">الجمعة</option>
+                    <option value="السبت">السبت</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>الحالة</label>
+                <select id="editDayStatus">
+                    <option value="-">❌ غائب</option>
+                    <option value="حاضر">✅ حاضر</option>
+                    <option value="اجازة">🏖️ إجازة</option>
+                    <option value="اجازة رسمية">🏛️ إجازة رسمية</option>
+                    <option value="اجازة مرضية">🤒 إجازة مرضية</option>
+                    <option value="اجازة طارئة">⚠️ إجازة طارئة</option>
+                    <option value="اجازة اعتيادية">📅 إجازة اعتيادية</option>
+                    <option value="اجازة بدون اذن">🚫 إجازة بدون إذن</option>
+                    <option value="تعويض">🔄 تعويض</option>
+                    <option value="مشروع تخرج">🎓 مشروع تخرج</option>
+                    <option value="Target">🎯 Target</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>ملاحظات</label>
+                <textarea id="editDayNote" placeholder="ملاحظات..."></textarea>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel" onclick="closeEditModal()">إلغاء</button>
+                <button class="modal-btn modal-btn-save" onclick="saveDayEdit()">💾 حفظ</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let allData = null;
+        let currentEmployee = null;
+        let currentMonth = null;
+        let editingDay = null;
+        let isAddingNewDay = false;
+        
+        async function fetchData() {
+            try {
+                const response = await fetch('/api/data');
+                allData = await response.json();
+                displayData();
+            } catch (error) {
+                document.getElementById('loading').innerHTML = '<div>❌ خطأ في تحميل البيانات</div>';
+            }
+        }
+        
+        function displayData() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+            
+            document.getElementById('totalEmployees').textContent = allData.total_employees;
+            document.getElementById('currentMonth').textContent = allData.current_month;
+            
+            const updateDate = new Date(allData.last_updated);
+            document.getElementById('lastUpdate').textContent = updateDate.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'});
+            
+            let totalDays = 0, presentDays = 0;
+            for (const employee of Object.values(allData.employees)) {
+                for (const monthDays of Object.values(employee)) {
+                    for (const day of Object.values(monthDays)) {
+                        if (day.status && day.status !== '-') {
+                            totalDays++;
+                            if (day.status === 'حاضر' || day.status.includes('مشروع') || day.status.includes('ساعات') || day.status.includes('شغل') || day.status.includes('Target')) {
+                                presentDays++;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            document.getElementById('avgAttendance').textContent = (totalDays > 0 ? Math.round((presentDays / totalDays) * 100) : 0) + '%';
+            displayEmployees(allData.employees);
+        }
+        
+        function displayEmployees(employees) {
+            const grid = document.getElementById('employeesGrid');
+            grid.innerHTML = '';
+            
+            for (const [name, months] of Object.entries(employees)) {
+                let totalDays = 0, presentDays = 0, vacationDays = 0;
+                
+                for (const monthDays of Object.values(months)) {
+                    for (const day of Object.values(monthDays)) {
+                        if (day.status && day.status !== '-') {
+                            totalDays++;
+                            if (day.status === 'حاضر' || day.status.includes('مشروع') || day.status.includes('ساعات') || day.status.includes('شغل') || day.status.includes('Target')) {
+                                presentDays++;
+                            } else {
+                                vacationDays++;
+                            }
+                        }
+                    }
+                }
+                
+                const rate = totalDays > 0 ? Math.round((presentDays / totalDays) * 100) : 0;
+                
+                const card = document.createElement('div');
+                card.className = 'employee-card';
+                card.onclick = () => openModal(name);
+                card.innerHTML = `
+                    <div class="employee-header">
+                        <div class="employee-avatar">${name.charAt(0)}</div>
+                        <div>
+                            <div class="employee-name">${name}</div>
+                            <div class="employee-months">${Object.keys(months).length} شهر</div>
+                        </div>
+                    </div>
+                    <div class="employee-stats">
+                        <div class="mini-stat">
+                            <div class="mini-stat-value">${presentDays}</div>
+                            <div class="mini-stat-label">حاضر</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-stat-value">${vacationDays}</div>
+                            <div class="mini-stat-label">إجازة/غائب</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-stat-value">${rate}%</div>
+                            <div class="mini-stat-label">المعدل</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+        
+        function filterEmployees() {
+            const search = document.getElementById('searchBox').value.toLowerCase();
+            const filtered = {};
+            for (const [name, months] of Object.entries(allData.employees)) {
+                if (name.includes(search) || name.toLowerCase().includes(search)) {
+                    filtered[name] = months;
+                }
+            }
+            displayEmployees(filtered);
+        }
+        
+        function getStatusClass(status) {
+            if (status === '-') return 'status-absent';
+            if (status === 'حاضر') return 'status-present';
+            if (status.includes('مرضية')) return 'status-sick';
+            if (status.includes('اجازة طارئة') || status.includes('طارئة')) return 'status-emergency';
+            if (status.includes('اجازة')) return 'status-vacation';
+            if (status.includes('تعويض')) return 'status-compensation';
+            if (status.includes('Ai') || status.includes('Rig') || status.includes('Target') || status.includes('مشروع') || status.includes('ساعات') || status.includes('شغل') || status.includes('Thumbnail')) return 'status-work';
+            return 'status-present';
+        }
+        
+        function getStatusColor(status) {
+            if (status === '-') return '#ff4b4b';
+            if (status === 'حاضر') return '#00c896';
+            if (status.includes('مرضية')) return '#ff6b81';
+            if (status.includes('اجازة طارئة') || status.includes('طارئة')) return '#ffd700';
+            if (status.includes('اجازة')) return '#ffa500';
+            if (status.includes('تعويض')) return '#00c8c8';
+            if (status.includes('Ai') || status.includes('Rig') || status.includes('Target') || status.includes('مشروع') || status.includes('ساعات') || status.includes('شغل') || status.includes('Thumbnail')) return '#667eea';
+            return '#00c896';
+        }
+        
+        function getDayNameFromNumber(num) {
+            const days = ['', 'الاحد', 'الاثنين', 'الثلاثاء', 'الاربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            return days[num] || '';
+        }
+        
+        function openModal(name) {
+            currentEmployee = name;
+            document.getElementById('modalTitle').textContent = name;
+            
+            const months = allData.employees[name];
+            const monthTabs = document.getElementById('monthTabs');
+            monthTabs.innerHTML = '';
+            
+            allData.months.forEach((month, index) => {
+                if (months[month]) {
+                    const tab = document.createElement('button');
+                    tab.className = 'month-tab' + (month === allData.current_month ? ' active' : (index === 0 ? ' active' : ''));
+                    tab.textContent = month;
+                    tab.onclick = () => showMonth(month, tab);
+                    monthTabs.appendChild(tab);
+                }
+            });
+            
+            const targetMonth = allData.months.find(m => m === allData.current_month) || allData.months[0];
+            if (targetMonth && months[targetMonth]) {
+                const targetTab = Array.from(monthTabs.children).find(t => t.textContent === targetMonth);
+                showMonth(targetMonth, targetTab);
+            }
+            
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+        
+        function showMonth(month, tabElement) {
+            currentMonth = month;
+            
+            document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active'));
+            if (tabElement) tabElement.classList.add('active');
+            
+            const days = allData.employees[currentEmployee][month];
+            const tbody = document.getElementById('daysBody');
+            tbody.innerHTML = '';
+            
+            const today = new Date();
+            const currentDay = today.getDate();
+            const currentMonthNum = today.getMonth() + 1;
+            const monthNum = {'مارس': 3, 'ابريل': 4, 'مايو': 5, 'يونيو': 6, 'يوليو': 7, 
+                             'اغسطس': 8, 'سبتمبر': 9, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12}[month];
+            const isCurrentMonth = (currentMonthNum === monthNum);
+            
+            const sortedDays = Object.values(days).sort((a, b) => a.day - b.day);
+            
+            sortedDays.forEach(day => {
+                const isToday = isCurrentMonth && day.day === currentDay;
+                const statusClass = getStatusClass(day.status);
+                const statusColor = getStatusColor(day.status);
+                
+                const row = document.createElement('tr');
+                if (isToday) row.className = 'today';
+                row.id = `row_${day.day}`;
+                
+                row.innerHTML = `
+                    <td>
+                        <div class="day-name-badge" onclick="toggleDaySelector(${day.day})" id="dayBadge_${day.day}">
+                            ${day.day_name}
+                        </div>
+                        <div class="day-name-selector" id="daySelector_${day.day}">
+                            <button class="day-name-btn" onclick="changeDayName(${day.day}, 'الاحد')">الأحد</button>
+                            <button class="day-name-btn" onclick="changeDayName(${day.day}, 'الاثنين')">الاثنين</button>
+                            <button class="day-name-btn" onclick="changeDayName(${day.day}, 'الثلاثاء')">الثلاثاء</button>
+                            <button class="day-name-btn" onclick="changeDayName(${day.day}, 'الاربعاء')">الاربعاء</button>
+                            <button class="day-name-btn" onclick="changeDayName(${day.day}, 'الخميس')">الخميس</button>
+                            <button class="day-name-btn" onclick="changeDayName(${day.day}, 'الجمعة')">الجمعة</button>
+                            <button class="day-name-btn" onclick="changeDayName(${day.day}, 'السبت')">السبت</button>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="day-number">${day.day} ${month}</span>
+                        ${isToday ? '<span style="color: #667eea; margin-right: 10px; font-size: 12px;">← اليوم</span>' : ''}
+                    </td>
+                    <td class="${statusClass}" id="statusCell_${day.day}">
+                        <select class="status-select" onchange="updateStatus(${day.day}, this.value)" style="border-color: ${statusColor}40; background: ${statusColor}15;">
+                            <option value="-" ${day.status === '-' ? 'selected' : ''}>❌ غائب</option>
+                            <option value="حاضر" ${day.status === 'حاضر' ? 'selected' : ''}>✅ حاضر</option>
+                            <option value="اجازة" ${day.status === 'اجازة' ? 'selected' : ''}>🏖️ إجازة</option>
+                            <option value="اجازة رسمية" ${day.status === 'اجازة رسمية' ? 'selected' : ''}>🏛️ إجازة رسمية</option>
+                            <option value="اجازة مرضية" ${day.status === 'اجازة مرضية' ? 'selected' : ''}>🤒 إجازة مرضية</option>
+                            <option value="اجازة طارئة" ${day.status === 'اجازة طارئة' ? 'selected' : ''}>⚠️ إجازة طارئة</option>
+                            <option value="اجازة اعتيادية" ${day.status === 'اجازة اعتيادية' ? 'selected' : ''}>📅 إجازة اعتيادية</option>
+                            <option value="اجازة بدون اذن" ${day.status === 'اجازة بدون اذن' ? 'selected' : ''}>🚫 إجازة بدون إذن</option>
+                            <option value="تعويض" ${day.status === 'تعويض' ? 'selected' : ''}>🔄 تعويض</option>
+                            <option value="مشروع تخرج" ${day.status === 'مشروع تخرج' ? 'selected' : ''}>🎓 مشروع تخرج</option>
+                            <option value="Target" ${day.status === 'Target' ? 'selected' : ''}>🎯 Target</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" class="note-input" 
+                               placeholder="ملاحظة..." 
+                               value="${day.note || ''}"
+                               onchange="updateNote(${day.day}, this.value)"
+                               onblur="updateNote(${day.day}, this.value)">
+                        <span class="save-indicator" id="saved_${day.day}">✓ تم الحفظ</span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="action-btn edit-btn" onclick="openEditDayModal(${day.day})" title="تعديل">✏️</button>
+                            <button class="action-btn delete-btn" onclick="deleteDay(${day.day})" title="حذف">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Toggle day name selector
+        function toggleDaySelector(day) {
+            const selector = document.getElementById(`daySelector_${day}`);
+            const badge = document.getElementById(`dayBadge_${day}`);
+            
+            // Close all other selectors
+            document.querySelectorAll('.day-name-selector').forEach(s => s.classList.remove('active'));
+            
+            selector.classList.toggle('active');
+        }
+        
+        // Change day name
+        async function changeDayName(day, newName) {
+            const badge = document.getElementById(`dayBadge_${day}`);
+            const selector = document.getElementById(`daySelector_${day}`);
+            
+            // Update badge text
+            badge.textContent = newName;
+            selector.classList.remove('active');
+            
+            // Save to server
+            if (!currentEmployee || !currentMonth) return;
+            
+            try {
+                await fetch('/api/edit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        employee: currentEmployee,
+                        month: currentMonth,
+                        day: day,
+                        day_name: newName
+                    })
+                });
+                
+                allData.employees[currentEmployee][currentMonth][day].day_name = newName;
+                showSavedIndicator(day);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        async function updateStatus(day, status) {
+            if (!currentEmployee || !currentMonth) return;
+            
+            try {
+                await fetch('/api/edit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        employee: currentEmployee,
+                        month: currentMonth,
+                        day: day,
+                        status: status
+                    })
+                });
+                
+                allData.employees[currentEmployee][currentMonth][day].status = status;
+                
+                const row = document.getElementById(`row_${day}`);
+                if (row) {
+                    const statusCell = document.getElementById(`statusCell_${day}`);
+                    const select = statusCell.querySelector('select');
+                    const statusClass = getStatusClass(status);
+                    const statusColor = getStatusColor(status);
+                    
+                    row.classList.remove('status-present', 'status-absent', 'status-vacation', 'status-sick', 'status-work', 'status-emergency', 'status-compensation');
+                    row.classList.add(statusClass);
+                    
+                    select.style.borderColor = statusColor + '40';
+                    select.style.background = statusColor + '15';
+                }
+                
+                showSavedIndicator(day);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        async function updateNote(day, note) {
+            if (!currentEmployee || !currentMonth) return;
+            
+            try {
+                await fetch('/api/edit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        employee: currentEmployee,
+                        month: currentMonth,
+                        day: day,
+                        note: note
+                    })
+                });
+                
+                allData.employees[currentEmployee][currentMonth][day].note = note;
+                showSavedIndicator(day);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        function showSavedIndicator(day) {
+            const indicator = document.getElementById(`saved_${day}`);
+            if (indicator) {
+                indicator.classList.add('show');
+                setTimeout(() => indicator.classList.remove('show'), 2000);
+            }
+        }
+        
+        async function bulkEdit(status) {
+            if (!currentEmployee || !currentMonth) return;
+            
+            if (!confirm(`هل تريد تغيير حالة كل الأيام إلى: ${status}؟`)) return;
+            
+            const days = allData.employees[currentEmployee][currentMonth];
+            const edits = {};
+            
+            for (const dayKey of Object.keys(days)) {
+                edits[dayKey] = { status: status };
+            }
+            
+            try {
+                await fetch('/api/bulk-edit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        employee: currentEmployee,
+                        month: currentMonth,
+                        edits: edits
+                    })
+                });
+                
+                for (const dayKey of Object.keys(days)) {
+                    allData.employees[currentEmployee][currentMonth][dayKey].status = status;
+                }
+                
+                showMonth(currentMonth, document.querySelector('.month-tab.active'));
+                alert('تم التحديث بنجاح!');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('خطأ في التحديث');
+            }
+        }
+        
+        function openEditDayModal(day) {
+            isAddingNewDay = false;
+            editingDay = day;
+            
+            const dayData = allData.employees[currentEmployee][currentMonth][day];
+            
+            document.getElementById('editModalTitle').textContent = `تعديل اليوم ${day}`;
+            document.getElementById('editDayNum').value = day;
+            document.getElementById('editDayNum').disabled = true;
+            document.getElementById('editDayName').value = dayData.day_name;
+            document.getElementById('editDayStatus').value = dayData.status;
+            document.getElementById('editDayNote').value = dayData.note || '';
+            
+            document.getElementById('editModalOverlay').classList.add('active');
+        }
+        
+        function openAddDayModal() {
+            isAddingNewDay = true;
+            editingDay = null;
+            
+            const monthName = currentMonth;
+            const monthNum = {'مارس': 3, 'ابريل': 4, 'مايو': 5, 'يونيو': 6, 'يوليو': 7, 
+                             'اغسطس': 8, 'سبتمبر': 9, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12}[monthName];
+            const daysInMonth = new Date(2025, monthNum, 0).getDate();
+            
+            document.getElementById('editModalTitle').textContent = `إضافة يوم جديد في ${monthName}`;
+            document.getElementById('editDayNum').value = '';
+            document.getElementById('editDayNum').disabled = false;
+            document.getElementById('editDayNum').max = daysInMonth;
+            document.getElementById('editDayName').value = 'الاحد';
+            document.getElementById('editDayStatus').value = '-';
+            document.getElementById('editDayNote').value = '';
+            
+            document.getElementById('editModalOverlay').classList.add('active');
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModalOverlay').classList.remove('active');
+        }
+        
+        async function saveDayEdit() {
+            const dayNum = parseInt(document.getElementById('editDayNum').value);
+            const dayName = document.getElementById('editDayName').value;
+            const status = document.getElementById('editDayStatus').value;
+            const note = document.getElementById('editDayNote').value;
+            
+            if (!dayNum || dayNum < 1 || dayNum > 31) {
+                alert('رقم اليوم غير صحيح');
+                return;
+            }
+            
+            try {
+                await fetch('/api/edit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        employee: currentEmployee,
+                        month: currentMonth,
+                        day: dayNum,
+                        day_name: dayName,
+                        status: status,
+                        note: note
+                    })
+                });
+                
+                if (!allData.employees[currentEmployee][currentMonth][dayNum]) {
+                    allData.employees[currentEmployee][currentMonth][dayNum] = {
+                        day: dayNum,
+                        day_name: dayName,
+                        date: `${dayNum} ${currentMonth}`,
+                        full_date: `${dayName} ${dayNum} ${currentMonth}`,
+                        status: status,
+                        note: note
+                    };
+                } else {
+                    allData.employees[currentEmployee][currentMonth][dayNum].day_name = dayName;
+                    allData.employees[currentEmployee][currentMonth][dayNum].status = status;
+                    allData.employees[currentEmployee][currentMonth][dayNum].note = note;
+                }
+                
+                closeEditModal();
+                showMonth(currentMonth, document.querySelector('.month-tab.active'));
+                alert(isAddingNewDay ? 'تم إضافة اليوم بنجاح!' : 'تم تعديل اليوم بنجاح!');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('خطأ في الحفظ');
+            }
+        }
+        
+        async function deleteDay(day) {
+            if (!confirm(`هل تريد حذف يوم ${day}؟`)) return;
+            
+            try {
+                await fetch('/api/delete-day', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        employee: currentEmployee,
+                        month: currentMonth,
+                        day: day
+                    })
+                });
+                
+                delete allData.employees[currentEmployee][currentMonth][day];
+                showMonth(currentMonth, document.querySelector('.month-tab.active'));
+                alert('تم حذف اليوم بنجاح!');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('خطأ في الحذف');
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+        
+        async function refreshData() {
+            try {
+                await fetch('/api/refresh');
+                await fetchData();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        document.getElementById('modalOverlay').onclick = function(e) {
+            if (e.target === this) closeModal();
+        };
+        
+        document.getElementById('editModalOverlay').onclick = function(e) {
+            if (e.target === this) closeEditModal();
+        };
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeEditModal();
+                closeModal();
+            }
+        });
+        
+        fetchData();
+        setInterval(fetchData, 300000);
+    </script>
+</body>
+</html>
